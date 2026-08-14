@@ -270,15 +270,16 @@ export class DebtorsPageComponent implements OnInit, AfterViewInit {
         ],
       ],
       body,
-      foot: [
-        [
-          { content: 'TOTALES', colSpan: 6, styles: { halign: 'right' } },
-          this.money(this.totalDeudaAgua),
-          '',
-          this.money(this.totalDeudaMultas),
-          this.money(this.totalGeneral),
-        ],
-      ],
+      // Fila de TOTALES ocultada temporalmente (descomentar para habilitar de nuevo)
+      // foot: [
+      //   [
+      //     { content: 'TOTALES', colSpan: 6, styles: { halign: 'right' } },
+      //     this.money(this.totalDeudaAgua),
+      //     '',
+      //     this.money(this.totalDeudaMultas),
+      //     this.money(this.totalGeneral),
+      //   ],
+      // ],
       startY: 23,
       margin: { left: margin, right: margin },
       theme: 'grid',
