@@ -61,6 +61,8 @@ export class AddExtentComponent implements OnInit {
   ];
 
   exclusiones: Set<string> = new Set();
+  showOnlyExcluded = false;
+  searchText = '';
 
   columnFilters: { [key: string]: string } = {};
 
@@ -112,6 +114,12 @@ export class AddExtentComponent implements OnInit {
       this.exclusiones.add(key);
     }
     this.persistExclusiones();
+    if (this.showOnlyExcluded) {
+      if (this.exclusiones.size === 0) {
+        this.showOnlyExcluded = false;
+      }
+      this.applyCompositeFilter();
+    }
   }
 
   private persistExclusiones(): void {
@@ -175,7 +183,44 @@ export class AddExtentComponent implements OnInit {
         this.dataSource = new MatTableDataSource(resp.data.measure);
         this.dataSource.paginator = this.paginatior;
         this.dataSource.sort = this.sort;
+        this.dataSource.filterPredicate = (data: any, filter: string) => {
+          let f: { text: string; onlyExcluded: boolean };
+          try {
+            f = JSON.parse(filter);
+          } catch {
+            f = { text: filter, onlyExcluded: false };
+          }
+          if (f.onlyExcluded && !this.isExcluded(data)) {
+            return false;
+          }
+          if (f.text) {
+            const haystack = Object.keys(data)
+              .reduce((acc, key) => acc + (data[key] ?? '') + ' ', '')
+              .toLowerCase();
+            if (!haystack.includes(f.text)) {
+              return false;
+            }
+          }
+          return true;
+        };
+        this.applyCompositeFilter();
       });
+  }
+
+  private applyCompositeFilter(): void {
+    if (!this.dataSource) return;
+    this.dataSource.filter = JSON.stringify({
+      text: this.searchText,
+      onlyExcluded: this.showOnlyExcluded,
+    });
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
+  }
+
+  toggleShowExcluded(): void {
+    this.showOnlyExcluded = !this.showOnlyExcluded;
+    this.applyCompositeFilter();
   }
 
   filterByManzana(event: any) {
@@ -275,14 +320,10 @@ export class AddExtentComponent implements OnInit {
   }
 
   applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value
+    this.searchText = (event.target as HTMLInputElement).value
       .trim()
       .toLowerCase();
-    this.dataSource.filter = filterValue;
-
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
+    this.applyCompositeFilter();
   }
 
   loadingPdf = false;
