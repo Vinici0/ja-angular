@@ -329,11 +329,10 @@ export class CalculateTotalAmountComponent {
     centerText(headerTextLine3, headerYPosition + 10);
 
     // Agregar la imagen al lado izquierdo
-    const logoWidthP = 23; // Ancho de la imagen (ajusta según sea necesario)
-    const logoHeightP = 18; // Altura de la imagen (ajusta según sea necesario)
+    const logoSize = 18;
     const logoXP = 10; // Alineado al lado izquierdo con un margen de 10 unidades
     const logoYP = headerYPosition - 5; // Alineado a la misma altura del encabezado
-    doc.addImage('assets/img/logos/logo.png', 'PNG', logoXP, logoYP, logoWidthP, logoHeightP);
+    doc.addImage('assets/img/logos/escudo-junta.jpg', 'JPEG', logoXP, logoYP, logoSize, logoSize);
 
       // Configurar estilos del subtítulo
       const subtitleStyles = {
@@ -515,11 +514,10 @@ export class CalculateTotalAmountComponent {
     centerText(headerTextLine3, headerYPosition + 10);
 
     // Agregar la imagen al lado izquierdo
-    const logoWidthP = 23; // Ancho de la imagen (ajusta según sea necesario)
-    const logoHeightP = 18; // Altura de la imagen (ajusta según sea necesario)
+    const logoSize = 18;
     const logoXP = 10; // Alineado al lado izquierdo con un margen de 10 unidades
     const logoYP = headerYPosition - 5; // Alineado a la misma altura del encabezado
-    doc.addImage('assets/img/logos/logo.png', 'PNG', logoXP, logoYP, logoWidthP, logoHeightP);
+    doc.addImage('assets/img/logos/escudo-junta.jpg', 'JPEG', logoXP, logoYP, logoSize, logoSize);
 
     // Sutitulo de multas de asamblea
     const subheaderTextLine1 = 'MULTAS DE ASAMBLEA';
