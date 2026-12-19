@@ -79,6 +79,23 @@ describe('Reporte de pagos', () => {
     expect(pagina.puedeExportar).toBeFalse();
   });
 
+  it('limita la exportación a Excel a 12 meses', async () => {
+    for (const [desde, hasta, excede] of [
+      ['2024-01-01', '2024-12-31', false],
+      ['2024-03-15', '2025-03-14', false],
+      ['2024-01-01', '2025-01-01', true],
+      ['2021-01-01', '2026-12-18', true],
+    ] as const) {
+      pagina.desdeConsultado = desde;
+      pagina.hastaConsultado = hasta;
+      expect(pagina.excedeRangoExcel).withContext(`${desde} a ${hasta}`).toBe(excede);
+    }
+    pagina.desde = pagina.desdeConsultado;
+    pagina.hasta = pagina.hastaConsultado;
+    await pagina.downloadExcel();
+    expect(pagina.errorExportacion).toContain('12 meses');
+  });
+
   it('descarta respuestas anteriores y cancela al destruir la pantalla', () => {
     const primera = new Subject<any>();
     const ultima = new Subject<any>();

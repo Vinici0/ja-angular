@@ -142,28 +142,31 @@
 .pagos-table {
   width: 100%;
   table-layout: fixed;
-  min-width: 1240px;
+  /* Mínimo para que "Cliente" conserve ~160px; por debajo de esto
+     (tablets/móviles) se permite el scroll horizontal del contenedor. */
+  min-width: 1060px;
 }
 
 .pagos-table th,
 .pagos-table td {
-  padding: 0 8px;
+  padding: 0 6px;
   white-space: nowrap;
   overflow: hidden;
+  font-size: 13px;
 }
 
 .pagos-table td {
-  height: 52px;
+  height: 48px;
 }
 
 .pagos-table th:first-child,
 .pagos-table td:first-child {
-  padding-left: 16px;
+  padding-left: 12px;
 }
 
 .pagos-table th:last-child,
 .pagos-table td:last-child {
-  padding-right: 16px;
+  padding-right: 12px;
 }
 
 .ellipsis {
@@ -177,17 +180,29 @@
   color: #6b7280;
 }
 
-/* Anchos fijos por columna */
-.col-idx { width: 48px; }
-.col-fecha { width: 96px; }
-.col-factura { width: 164px; }
+/* Anchos fijos por columna (Cliente toma el espacio restante) */
+.col-idx { width: 40px; }
+.col-fecha { width: 84px; }
+.col-factura { width: 136px; }
 .col-cliente { width: auto; }
-.col-center { width: 56px; text-align: center; }
-.col-periodos { width: 140px; }
-.col-num { width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
-.col-total { width: 96px; font-weight: 600; }
-.col-forma { width: 132px; padding-left: 20px !important; }
-.col-estado { width: 92px; text-align: center; }
+.col-center { width: 44px; text-align: center; }
+.col-periodos { width: 92px; }
+.col-num { width: 68px; text-align: right; font-variant-numeric: tabular-nums; }
+.col-total { width: 80px; font-weight: 600; }
+.col-forma { width: 100px; padding-left: 14px !important; }
+.col-estado { width: 78px; text-align: center; }
+
+/* En pantallas medianas se oculta el correlativo "#" para ganar espacio */
+@media (max-width: 1439px) {
+  .pagos-table .col-idx {
+    display: none;
+  }
+
+  .pagos-table th.col-fecha,
+  .pagos-table td.col-fecha {
+    padding-left: 12px;
+  }
+}
 
 /* Alinear el encabezado ordenable igual que su columna: la flecha de
    orden se saca del flujo para que no desplace el texto. */
@@ -217,8 +232,8 @@
 /* --------------------------------------------------------- estados */
 .badge {
   display: inline-block;
-  min-width: 64px;
-  padding: 2px 8px;
+  min-width: 58px;
+  padding: 2px 6px;
   border-radius: 12px;
   background: #dcfce7;
   color: #166534;

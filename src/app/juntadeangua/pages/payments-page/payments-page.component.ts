@@ -159,6 +159,20 @@ export class PaymentsPageComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.consultado && (this.desde !== this.desdeConsultado || this.hasta !== this.hastaConsultado);
   }
 
+  /** Meses máximos que se pueden exportar a Excel en una sola descarga. */
+  readonly maxMesesExcel = 12;
+
+  /**
+   * El Excel se arma en el navegador; con rangos de varios años la pestaña se
+   * queda sin memoria. Permite hasta 12 meses (p. ej. 01/01 al 31/12).
+   */
+  get excedeRangoExcel(): boolean {
+    if (!this.desdeConsultado || !this.hastaConsultado) return false;
+    const [y, m, d] = this.desdeConsultado.split('-').map(Number);
+    const limite = new Date(Date.UTC(y, m - 1 + this.maxMesesExcel, d - 1)).toISOString().slice(0, 10);
+    return this.hastaConsultado > limite;
+  }
+
   get puedeExportar(): boolean {
     return this.consultado && !this.exportando && !this.loading && !this.fechasPendientes && !this.error &&
       (this.totalFacturas > 0 || this.totalAnuladas > 0 || this.cantidadMultas > 0);
@@ -540,6 +554,11 @@ export class PaymentsPageComponent implements OnInit, AfterViewInit, OnDestroy {
   // ------------------------------------------------------------ Excel
   async downloadExcel(): Promise<void> {
     if (!this.puedeExportar) return;
+    if (this.excedeRangoExcel) {
+      this.errorExportacion = `El Excel admite hasta ${this.maxMesesExcel} meses. ` +
+        'Para un período mayor, consulte y exporte un año a la vez.';
+      return;
+    }
     // Capturar el archivo antes de esperar la carga del exportador.
     const wb = this.crearExcel();
     const nombre = `reporte_pagos_${this.desdeConsultado}_al_${this.hastaConsultado}.xlsx`;
@@ -548,7 +567,8 @@ export class PaymentsPageComponent implements OnInit, AfterViewInit, OnDestroy {
     try {
       const { descargarExcelPagos } = await import('./payments-excel');
       await descargarExcelPagos(wb, nombre);
-    } catch {
+    } catch (e) {
+      console.error('[Reporte de pagos] Error al generar el Excel:', e);
       this.errorExportacion = 'No se pudo generar el Excel. Intente exportarlo nuevamente.';
     } finally {
       this.exportando = false;

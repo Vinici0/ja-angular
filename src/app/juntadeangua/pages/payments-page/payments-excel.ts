@@ -6,6 +6,13 @@ const AZUL = 'FF263B72';
 const GRIS = 'FFF1F5F9';
 const VERDE = 'FFDCFCE7';
 
+/**
+ * Por encima de este número de filas no se da estilo celda por celda (fuente,
+ * alineación y franjas): duplica la memoria y el tiempo. Encabezado, totales,
+ * paneles, anchos y filtros se mantienen en todas las hojas.
+ */
+const MAX_FILAS_CON_ESTILO = 3000;
+
 /** Presentación del reporte, separada de los cálculos para poder comprobar ambos. */
 export async function prepararExcelPagos(datos: XLSX.WorkBook): Promise<Workbook> {
   const libro = new Workbook();
@@ -23,7 +30,7 @@ export async function prepararExcelPagos(datos: XLSX.WorkBook): Promise<Workbook
       ? [{ state: 'normal', showGridLines: false, zoomScale: 90 }]
       : [{ state: 'frozen', ySplit: 4, xSplit: hoja.name === 'Comprobación' ? 2 : 3,
         showGridLines: false, zoomScale: 90 }];
-    hoja.eachRow((fila, numero) => {
+    if (resumen || hoja.rowCount <= MAX_FILAS_CON_ESTILO) hoja.eachRow((fila, numero) => {
       fila.eachCell((celda) => {
         // Al importar, varias celdas pueden compartir el mismo objeto de estilo.
         // Separarlo evita que destacar un total pinte también otros importes.
