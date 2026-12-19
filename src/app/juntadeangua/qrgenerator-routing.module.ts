@@ -17,6 +17,7 @@ import { AddMeasureComponent } from './components/add-measure/add-measure.compon
 import { EditMeasureComponent } from './components/edit-measure/edit-measure.component';
 import { CalculateTotalAmountComponent } from './components/calculate-total-amount/calculate-total-amount.component';
 import { DebtorsPageComponent } from './pages/debtors-page/debtors-page.component';
+import { PaymentsPageComponent } from './pages/payments-page/payments-page.component';
 
 const routes: Routes = [
   {
@@ -62,6 +63,10 @@ const routes: Routes = [
       {
         path: 'pages/deudores',
         component: DebtorsPageComponent,
+      },
+      {
+        path: 'pages/pagos',
+        component: PaymentsPageComponent,
       },
       {
         path: 'pages/addfine',

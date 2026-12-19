@@ -1,0 +1,254 @@
+<div class="container m-auto">
+  <div class="py-4 font-medium text-2xl ml-7">Reporte de Pagos</div>
+</div>
+
+<div class="app-sidenav-content">
+  <mat-card>
+    <mat-card-title>
+      <div class="title-bar">
+        <span class="text-base text-gray-600">
+          Facturas cobradas (agua, alcantarillado y otros servicios) y multas
+          pagadas en el período.
+        </span>
+
+        <button
+          mat-raised-button
+          color="accent"
+          (click)="downloadExcel()"
+          [disabled]="!puedeExportar"
+        >
+          <mat-icon>table_view</mat-icon> {{ exportando ? 'Preparando Excel...' : 'Exportar Excel' }}
+        </button>
+      </div>
+    </mat-card-title>
+    <hr class="divider" />
+
+    <mat-card-content class="content-pad">
+      <!-- Rango de fechas -->
+      <div class="toolbar">
+        <mat-form-field appearance="fill" subscriptSizing="dynamic" class="w-date">
+          <mat-label>Desde</mat-label>
+          <input matInput type="date" [(ngModel)]="desde" [disabled]="loading" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" subscriptSizing="dynamic" class="w-date">
+          <mat-label>Hasta</mat-label>
+          <input matInput type="date" [(ngModel)]="hasta" [disabled]="loading" />
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" class="btn-h" (click)="consultar()" [disabled]="loading">
+          <mat-icon>search</mat-icon> Consultar
+        </button>
+
+        <div class="quick-ranges">
+          <button mat-stroked-button class="btn-h" [disabled]="loading" (click)="setRango('hoy')">Hoy</button>
+          <button mat-stroked-button class="btn-h" [disabled]="loading" (click)="setRango('mes')">Este mes</button>
+          <button mat-stroked-button class="btn-h" [disabled]="loading" (click)="setRango('mesAnterior')">Mes anterior</button>
+          <button mat-stroked-button class="btn-h" [disabled]="loading" (click)="setRango('anio')">Este año</button>
+        </div>
+      </div>
+
+      <div *ngIf="error" class="error-box" role="alert">{{ error }}</div>
+      <div *ngIf="errorExportacion" class="error-box" role="alert">{{ errorExportacion }}</div>
+
+      <div class="report-context" *ngIf="consultado" aria-live="polite">
+        Datos consultados: {{ fechaEc(desdeConsultado) }} al {{ fechaEc(hastaConsultado) }}.
+        <span *ngIf="fechasPendientes">Pulse Consultar para actualizar los datos y habilitar el Excel.</span>
+        <span *ngIf="error">Los resultados visibles corresponden a la última consulta exitosa.</span>
+      </div>
+
+      <!-- Tarjetas de resumen: 5 columnas iguales -->
+      <div class="summary-grid" *ngIf="consultado">
+        <div class="summary-card accent-blue">
+          <div class="summary-label">Facturas pagadas</div>
+          <div class="summary-value">{{ totalFacturas }}</div>
+          <div class="summary-sub">
+            {{ totalAnuladas ? totalAnuladas + " anuladas (no suman)" : "Sin anuladas" }}
+          </div>
+        </div>
+        <div class="summary-card accent-cyan">
+          <div class="summary-label">Agua (básico + excedente)</div>
+          <div class="summary-value">
+            {{ totalAguaBasico + totalAguaExcedente | currency : "USD" }}
+          </div>
+          <div class="summary-sub">
+            Básico {{ totalAguaBasico | currency : "USD" }} · Exc.
+            {{ totalAguaExcedente | currency : "USD" }}
+          </div>
+        </div>
+        <div class="summary-card accent-emerald">
+          <div class="summary-label">Alcantarillado</div>
+          <div class="summary-value">{{ totalAlcantarillado | currency : "USD" }}</div>
+          <div class="summary-sub">
+            Otros servicios {{ totalOtros | currency : "USD" }}
+          </div>
+        </div>
+        <div class="summary-card accent-amber">
+          <div class="summary-label">Multas cobradas</div>
+          <div class="summary-value">{{ totalMultas | currency : "USD" }}</div>
+          <div class="summary-sub">
+            {{ multasExcluidas ? "No aplica con este filtro" : cantidadMultas + (cantidadMultas === 1 ? " multa" : " multas") }}
+          </div>
+        </div>
+        <div class="summary-card accent-green">
+          <div class="summary-label">Total ingresos</div>
+          <div class="summary-value">{{ totalIngresos | currency : "USD" }}</div>
+          <div class="summary-sub">
+            Descuentos {{ totalDescuento | currency : "USD" }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros sobre el resultado -->
+      <div class="toolbar mt-5">
+        <mat-form-field appearance="fill" subscriptSizing="dynamic" class="flex-1 min-w-[240px]">
+          <mat-label>Buscar</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            [value]="searchText"
+            (input)="onSearch($event)"
+            placeholder="Nombre, cédula, N° factura, medidor, mz/lote..."
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" subscriptSizing="dynamic" class="w-select">
+          <mat-label>Forma de pago</mat-label>
+          <mat-select [(value)]="formaPagoSel" (selectionChange)="applyFilters()">
+            <mat-option value="">Todas</mat-option>
+            <mat-option *ngFor="let f of formasPago" [value]="f">{{ f }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" subscriptSizing="dynamic" class="w-select">
+          <mat-label>Usuario (cajero)</mat-label>
+          <mat-select [(value)]="usuarioSel" (selectionChange)="applyFilters()">
+            <mat-option value="">Todos</mat-option>
+            <mat-option *ngFor="let u of usuarios" [value]="u">{{ u }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-checkbox [(ngModel)]="incluirAnuladas" (change)="applyFilters()">
+          Mostrar anuladas
+        </mat-checkbox>
+
+        <button mat-stroked-button color="primary" class="btn-h" (click)="limpiarFiltros()">
+          <mat-icon>filter_alt_off</mat-icon> Limpiar
+        </button>
+      </div>
+
+      <p class="export-help">El Excel incluye todas las facturas pagadas que coinciden con los filtros.
+        Las anuladas se presentan en una hoja separada y no suman a los ingresos.</p>
+
+      <div *ngIf="loading" class="flex justify-center my-6">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div class="mat-elevation-z2 mt-4 table-wrap" [class.hidden]="loading">
+        <table matSort mat-table [dataSource]="dataSource" class="pagos-table">
+          <ng-container matColumnDef="index">
+            <th mat-header-cell *matHeaderCellDef class="col-idx">#</th>
+            <td mat-cell *matCellDef="let e; let i = index" class="col-idx">{{ pageOffset + i + 1 }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Fecha">
+            <th mat-sort-header mat-header-cell *matHeaderCellDef class="col-fecha">Fecha</th>
+            <td mat-cell *matCellDef="let e" class="col-fecha">{{ fechaEc(e.Fecha) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="NumeroFactura">
+            <th mat-sort-header mat-header-cell *matHeaderCellDef class="col-factura">N° Factura</th>
+            <td mat-cell *matCellDef="let e" class="col-factura">{{ e.NumeroFactura }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Nombre">
+            <th mat-sort-header mat-header-cell *matHeaderCellDef class="col-cliente">Cliente</th>
+            <td mat-cell *matCellDef="let e" class="col-cliente">
+              <div class="ellipsis" [matTooltip]="e.Nombre">{{ e.Nombre }}</div>
+              <div class="ellipsis cell-sub">{{ e.Ruc }} · Medidor {{ e.Medidor }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Manzana">
+            <th mat-sort-header arrowPosition="before" mat-header-cell *matHeaderCellDef class="col-center">Mz.</th>
+            <td mat-cell *matCellDef="let e" class="col-center">{{ e.Manzana }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="Lote">
+            <th mat-sort-header arrowPosition="before" mat-header-cell *matHeaderCellDef class="col-center">Lote</th>
+            <td mat-cell *matCellDef="let e" class="col-center">{{ e.Lote }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="periodos">
+            <th mat-header-cell *matHeaderCellDef class="col-periodos">Periodos</th>
+            <td mat-cell *matCellDef="let e" class="col-periodos">
+              <div class="ellipsis" [matTooltip]="e.periodos">{{ e.periodos }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="aguaBasico">
+            <th mat-sort-header arrowPosition="before" mat-header-cell *matHeaderCellDef class="col-num">Básico</th>
+            <td mat-cell *matCellDef="let e" class="col-num">{{ e.aguaBasico | number : "1.2-2" }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="aguaExcedente">
+            <th mat-sort-header arrowPosition="before" mat-header-cell *matHeaderCellDef class="col-num">Excedente</th>
+            <td mat-cell *matCellDef="let e" class="col-num">{{ e.aguaExcedente | number : "1.2-2" }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="alcantarillado">
+            <th mat-sort-header arrowPosition="before" mat-header-cell *matHeaderCellDef class="col-num">Alcant.</th>
+            <td mat-cell *matCellDef="let e" class="col-num">{{ e.alcantarillado | number : "1.2-2" }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="otros">
+            <th mat-sort-header arrowPosition="before" mat-header-cell *matHeaderCellDef class="col-num">Otros</th>
+            <td mat-cell *matCellDef="let e" class="col-num">
+              {{ e.otros + e.multasFactura | number : "1.2-2" }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Total">
+            <th mat-sort-header arrowPosition="before" mat-header-cell *matHeaderCellDef class="col-num col-total">Total</th>
+            <td mat-cell *matCellDef="let e" class="col-num col-total">
+              {{ e.Total | currency : "USD" }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="FormaPago">
+            <th mat-sort-header mat-header-cell *matHeaderCellDef class="col-forma">Forma de pago</th>
+            <td mat-cell *matCellDef="let e" class="col-forma">
+              <div class="ellipsis" [matTooltip]="e.FormaPago">{{ e.FormaPago }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef class="col-estado">Estado</th>
+            <td mat-cell *matCellDef="let e" class="col-estado">
+              <span class="badge" [class.badge-anulada]="e.Anulada">{{ e.estado }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            [class.row-anulada]="row.Anulada"
+          ></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell p-4" [attr.colspan]="displayedColumns.length">
+              No hay facturas que coincidan con el período y los filtros. Las multas se detallan en el Excel.
+            </td>
+          </tr>
+        </table>
+
+        <mat-paginator
+          [pageSizeOptions]="[10, 25, 50, 100]"
+          [pageSize]="25"
+          showFirstLastButtons
+        ></mat-paginator>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

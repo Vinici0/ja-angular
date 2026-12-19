@@ -138,6 +138,13 @@ export class MeasureServiceTsService {
     return this.http.get<any>(url);
   }
 
+  /** Reporte de pagos (facturas cobradas) entre dos fechas 'YYYY-MM-DD'. */
+  getPaymentsReport(desde: string, hasta: string): Observable<any> {
+    const url = `${base_url}/measures/getPaymentsReport?desde=${desde}&hasta=${hasta}`;
+    const headers = { 'x-token': localStorage.getItem('token') || '' };
+    return this.http.get<any>(url, { headers }).pipe(map((resp) => resp?.data));
+  }
+
   getDebtorsReport(): Observable<any[]> {
     const url = `${base_url}/measures/getDebtorsReport`;
     return this.http.get<any>(url).pipe(

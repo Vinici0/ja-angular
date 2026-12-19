@@ -41,6 +41,7 @@ import { MeditionsComponent } from './pages/dashboard-page/meditions/meditions.c
 import { DialogRepeatedCodesComponent } from './modals/dialog-repeated-codes/dialog-repeated-codes.component';
 import { DialogExportExcelComponent } from './modals/dialog-export-excel/dialog-export-excel.component';
 import { DebtorsPageComponent } from './pages/debtors-page/debtors-page.component';
+import { PaymentsPageComponent } from './pages/payments-page/payments-page.component';
 
 
 @NgModule({
@@ -76,6 +77,7 @@ import { DebtorsPageComponent } from './pages/debtors-page/debtors-page.componen
     DialogRepeatedCodesComponent,
     DialogExportExcelComponent,
     DebtorsPageComponent,
+    PaymentsPageComponent,
   ],
   imports: [
     CommonModule,

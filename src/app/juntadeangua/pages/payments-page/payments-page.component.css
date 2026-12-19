@@ -1,0 +1,242 @@
+/* ------------------------------------------- márgenes de la tarjeta */
+/* Mismo margen lateral (28px) para título, separador y contenido.
+   Las clases de componente ganan sobre el padding por defecto de Material. */
+.title-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 28px;
+}
+
+.divider {
+  margin: 0 28px;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.content-pad {
+  padding: 20px 28px 28px;
+}
+
+/* ---------------------------------------------------------- barras */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.quick-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Botones con la misma altura que los campos "fill" (56px) */
+.btn-h {
+  height: 56px;
+}
+
+.quick-ranges .btn-h {
+  min-width: 112px;
+}
+
+.w-date {
+  width: 180px;
+}
+
+.w-select {
+  width: 200px;
+}
+
+.error-box {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.report-context,
+.export-help {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.report-context span {
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------- tarjetas */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+@media (max-width: 1200px) {
+  .summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .summary-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}
+
+.summary-card {
+  background: #fff;
+  border-radius: 8px;
+  border-left: 4px solid transparent;
+  padding: 12px 18px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  min-height: 92px;
+}
+
+.accent-blue { border-left-color: #1d4ed8; }
+.accent-cyan { border-left-color: #0891b2; }
+.accent-emerald { border-left-color: #059669; }
+.accent-amber { border-left-color: #f59e0b; }
+.accent-green { border-left-color: #15803d; }
+
+.summary-label {
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: #111827;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-sub {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----------------------------------------------------------- tabla */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.pagos-table {
+  width: 100%;
+  table-layout: fixed;
+  min-width: 1240px;
+}
+
+.pagos-table th,
+.pagos-table td {
+  padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pagos-table td {
+  height: 52px;
+}
+
+.pagos-table th:first-child,
+.pagos-table td:first-child {
+  padding-left: 16px;
+}
+
+.pagos-table th:last-child,
+.pagos-table td:last-child {
+  padding-right: 16px;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-sub {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* Anchos fijos por columna */
+.col-idx { width: 48px; }
+.col-fecha { width: 96px; }
+.col-factura { width: 164px; }
+.col-cliente { width: auto; }
+.col-center { width: 56px; text-align: center; }
+.col-periodos { width: 140px; }
+.col-num { width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+.col-total { width: 96px; font-weight: 600; }
+.col-forma { width: 132px; padding-left: 20px !important; }
+.col-estado { width: 92px; text-align: center; }
+
+/* Alinear el encabezado ordenable igual que su columna: la flecha de
+   orden se saca del flujo para que no desplace el texto. */
+:host ::ng-deep th.col-num .mat-sort-header-container,
+:host ::ng-deep th.col-center .mat-sort-header-container {
+  position: relative;
+  width: 100%;
+  /* arrowPosition="before" usa row-reverse, que invierte justify-content */
+  flex-direction: row;
+}
+
+:host ::ng-deep th.col-num .mat-sort-header-container {
+  justify-content: flex-end;
+}
+
+:host ::ng-deep th.col-center .mat-sort-header-container {
+  justify-content: center;
+}
+
+:host ::ng-deep th.col-num .mat-sort-header-arrow,
+:host ::ng-deep th.col-center .mat-sort-header-arrow {
+  position: absolute;
+  left: -4px;
+  margin: 0;
+}
+
+/* --------------------------------------------------------- estados */
+.badge {
+  display: inline-block;
+  min-width: 64px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+}
+
+.badge-anulada {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.row-anulada td {
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+.row-anulada td:last-child {
+  text-decoration: none;
+}
